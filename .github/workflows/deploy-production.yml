@@ -1,0 +1,35 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build and prepare for production
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore TodoApp/TodoApp.csproj
+
+      - name: Build project
+        run: dotnet build TodoApp/TodoApp.csproj --configuration Release --no-restore
+
+      - name: Publish production artifact
+        run: dotnet publish TodoApp/TodoApp.csproj --configuration Release --output ./publish --no-restore
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-build
+          path: publish
