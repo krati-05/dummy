@@ -1,0 +1,76 @@
+@model List<TodoApp.Models.TodoItem>
+
+@{
+    ViewData["Title"] = "Todo List";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1>Todo List</h1>
+        <p class="lead">Add tasks, mark them done, or remove items from the list.</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <form asp-action="Add" method="post" class="input-group">
+            <input type="text" name="title" class="form-control" placeholder="Write a new todo item" required />
+            <button type="submit" class="btn btn-primary">Add Todo</button>
+        </form>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No todo items yet. Add one to get started.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (item.IsDone)
+                            {
+                                <span class="text-decoration-line-through text-muted">@item.Title</span>
+                            }
+                            else
+                            {
+                                @item.Title
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @((item.IsDone) ? "bg-success" : "bg-secondary")">
+                                @(item.IsDone ? "Done" : "Pending")
+                            </span>
+                        </td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("g")</td>
+                        <td class="text-end">
+                            <form asp-action="Toggle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1">
+                                    @(item.IsDone ? "Reopen" : "Complete")
+                                </button>
+                            </form>
+                            <form asp-action="Delete" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
